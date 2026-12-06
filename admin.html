@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم - سجل الشهداء</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #eef2f0;
+      --card: #ffffff;
+      --primary: #0f5132;
+      --primary-light: #198754;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --blue: #0284c7;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, #d1fae5 0%, var(--bg) 55%);
+      color: var(--text);
+    }
+
+    .login-card {
+      max-width: 380px;
+      margin: 70px auto;
+      background: var(--card);
+      padding: 28px 24px;
+      border-radius: 22px;
+      box-shadow: 0 20px 45px rgba(15, 81, 50, 0.08);
+      text-align: center;
+      border-top: 5px solid var(--primary);
+    }
+
+    .login-card h2 {
+      margin: 0 0 6px;
+      color: var(--primary);
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .login-card p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .login-card input {
+      width: 100%;
+      padding: 13px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+      background: #f9fafb;
+    }
+
+    .login-card input:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      background: #fff;
+    }
+
+    #dashboard {
+      display: none;
+      max-width: 1280px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 22px;
+      box-shadow: 0 20px 45px rgba(15, 81, 50, 0.08);
+      overflow: hidden;
+    }
+
+    .top-bar {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #fff;
+      padding: 22px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .top-bar h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .count-pill {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+    }
+
+    .toolbar {
+      padding: 18px 24px;
+      background: #f9fafb;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      padding: 11px 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 14.5px;
+      background: #fff;
+    }
+
+    .search-box:focus {
+      outline: none;
+      border-color: var(--primary-light);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; padding: 13px; font-size: 16px; }
+    .btn-excel { background: var(--primary-light); color: #fff; }
+    .btn-print { background: var(--blue); color: #fff; }
+    .btn-del { background: #fee2e2; color: var(--danger); padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+    .btn-del:hover { background: var(--danger); color: #fff; }
+
+    .table-container {
+      overflow-x: auto;
+      padding: 10px 18px 24px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 850px;
+    }
+
+    th {
+      background: #f3f4f6;
+      color: var(--primary);
+      font-weight: 800;
+      padding: 13px 12px;
+      text-align: right;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: #f8faf9;
+    }
+
+    .badge-status {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .badge-married { background: #dcfce7; color: #166534; }
+    .badge-single { background: #e0f2fe; color: #075985; }
+
+    .wa-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #15803d;
+      font-weight: 700;
+      text-decoration: none;
+      background: #f0fdf4;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid #bbf7d0;
+    }
+
+    .wa-link:hover {
+      background: #dcfce7;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar, .no-print { display: none !important; }
+      #dashboard { box-shadow: none; border-radius: 0; }
+      .top-bar { background: #fff; color: #000; border-bottom: 2px solid #000; padding: 10px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loginScreen" class="login-card">
+    <h2>دخول المشرف</h2>
+    <p>أدخل رمز المرور لعرض البيانات المستلمة</p>
+    <input type="password" id="passInput" placeholder="رمز المرور" onkeydown="if(event.key==='Enter') checkPass()">
+    <button class="btn btn-primary" onclick="checkPass()">دخول إلى السجل</button>
+  </div>
+
+  <div id="dashboard">
+    <div class="top-bar">
+      <h1>سجل بيانات الشهداء المستلمة <span id="totalCount" class="count-pill">0</span></h1>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="searchInput" class="search-box" placeholder="ابحث بالاسم، اسم الأم، مكان الاستشهاد، أو رقم الواتساب..." onkeyup="filterTable()">
+      <div class="actions">
+        <button class="btn btn-excel" onclick="exportToCSV()">تصدير Excel (CSV)</button>
+        <button class="btn btn-print" onclick="window.print()">طباعة السجل</button>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>اسم الشهيد الثلاثي</th>
+            <th>اسم ونسبة الأم</th>
+            <th>المواليد</th>
+            <th>الحالة الاجتماعية</th>
+            <th>عدد الأولاد</th>
+            <th>مكان استشهاده</th>
+            <th>رقم الواتساب</th>
+            <th class="no-print">إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="9" style="text-align:center; padding:25px;">جاري تحميل البيانات...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, query, orderBy, onSnapshot, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCRmF0hWYO1s34SAKuMKC9PPf1cux555og",
+      authDomain: "martyrs-registry.firebaseapp.com",
+      projectId: "martyrs-registry",
+      storageBucket: "martyrs-registry.firebasestorage.app",
+      messagingSenderId: "159735864093",
+      appId: "1:159735864093:web:deb952eadc0d02b17b5ff4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    let allRecords = [];
+
+    const ADMIN_PASS = "2026";
+
+    window.checkPass = function() {
+      const val = document.getElementById("passInput").value;
+      if (val === ADMIN_PASS) {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        loadRealtimeData();
+      } else {
+        alert("رمز المرور غير صحيح!");
+      }
+    };
+
+    function loadRealtimeData() {
+      const q = query(collection(db, "martyrs"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        allRecords = [];
+        snapshot.forEach((docSnap) => {
+          allRecords.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        document.getElementById("totalCount").textContent = allRecords.length;
+        filterTable();
+      });
+    }
+
+    function formatWaHref(rawPhone) {
+      if (!rawPhone) return "#";
+      const arabicNums = "٠١٢٣٤٥٦٧٨٩";
+      let normalized = rawPhone.replace(/[٠-٩]/g, d => arabicNums.indexOf(d));
+      normalized = normalized.replace(/[^0-9]/g, "");
+      if (normalized.startsWith("00")) normalized = normalized.slice(2);
+      return `https://wa.me/${normalized}`;
+    }
+
+    function renderTable(data) {
+      const tbody = document.getElementById("tableBody");
+      if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:25px; color:#6b7280;">لا توجد بيانات مطابقة حالياً</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.map((item, idx) => {
+        const isMarried = item.maritalStatus === "متزوج";
+        const badgeClass = isMarried ? "badge-married" : "badge-single";
+        const phoneDisplay = item.whatsappPhone || "-";
+
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${item.fullName || "-"}</strong></td>
+            <td>${item.motherName || "-"}</td>
+            <td>${item.birthDate || "-"}</td>
+            <td><span class="badge-status ${badgeClass}">${item.maritalStatus || "-"}</span></td>
+            <td>${item.childrenCount || "-"}</td>
+            <td>${item.martyrdomPlace || "-"}</td>
+            <td dir="ltr" style="text-align:right;">
+              ${item.whatsappPhone
+                ? `<a class="wa-link" href="${formatWaHref(item.whatsappPhone)}" target="_blank" rel="noopener">${phoneDisplay}</a>`
+                : "-"}
+            </td>
+            <td class="no-print">
+              <button class="btn btn-del" onclick="deleteRecord('${item.id}')">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    window.filterTable = function() {
+      const term = document.getElementById("searchInput").value.trim().toLowerCase();
+      if (!term) {
+        renderTable(allRecords);
+        return;
+      }
+      const filtered = allRecords.filter(r =>
+        (r.fullName && r.fullName.toLowerCase().includes(term)) ||
+        (r.motherName && r.motherName.toLowerCase().includes(term)) ||
+        (r.martyrdomPlace && r.martyrdomPlace.toLowerCase().includes(term)) ||
+        (r.whatsappPhone && r.whatsappPhone.toLowerCase().includes(term))
+      );
+      renderTable(filtered);
+    };
+
+    window.deleteRecord = async function(id) {
+      if (confirm("هل أنت متأكد من حذف هذا السجل نهائياً؟")) {
+        await deleteDoc(doc(db, "martyrs", id));
+      }
+    };
+
+    window.exportToCSV = function() {
+      if (allRecords.length === 0) return alert("لا توجد بيانات للتصدير");
+      const headers = [
+        "اسم الشهيد الثلاثي",
+        "اسم ونسبة الأم",
+        "المواليد",
+        "الحالة الاجتماعية",
+        "عدد الأولاد",
+        "مكان استشهاده",
+        "رقم التواصل واتساب"
+      ];
+
+      const rows = allRecords.map(r => [
+        r.fullName,
+        r.motherName,
+        r.birthDate,
+        r.maritalStatus,
+        r.childrenCount,
+        r.martyrdomPlace,
+        r.whatsappPhone
+      ].map(v => `"${(v || "").toString().replace(/"/g, '""')}"`).join(","));
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `سجل_الشهداء_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+    };
+  </script>
+
+</body>
+</html>
